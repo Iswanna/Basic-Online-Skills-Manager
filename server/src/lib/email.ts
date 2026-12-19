@@ -13,7 +13,7 @@ export async function sendMagicLinkEmail(
   const safeEmail = email.replace(/[\n\r]/g, "_");
 
   // development Log to terminal
-  if (process.env.NODE_ENV !== "production") {
+  if (process.env.NODE_ENV !== "production" || process.env.EMAIL_MODE === "log") {
     console.log(`MAGIC LINK GENERATED FOR: ${safeEmail}`);
     console.log(`CLICK TO LOGIN: ${magicLink}`);
     console.log("EXPIRES IN: 5 min");
@@ -22,7 +22,7 @@ export async function sendMagicLinkEmail(
 
   // Production Send email via AWS SES
   const command = new SendEmailCommand({
-    Source: "noreply@cyf.academy",
+    Source: process.env.EMAIL_FROM || "noreply@cyf.academy",
     Destination: {
       ToAddresses: [email],
     },
